@@ -43,19 +43,32 @@
 
 
     <nav>
-        <a href="{{ url_for('index') }}">Home</a>
-        <a href="{{ url_for('barbers') }}">Barbers</a>
-        <a href="{{ url_for('about') }}">About</a>
-        <a href="{{ url_for('map_page') }}">Map</a>
+        <a href="{{ url_for('index') }}">🏠 Home</a>
+        <a href="{{ url_for('barbers') }}">💈 Barbers</a>
+        <a href="{{ url_for('map_page') }}">🗺️ Map</a>
+        <a href="{{ url_for('about') }}">ℹ️ About</a>
         {% if session.get("username") %}
-            <a href="{{ url_for('upload_shop') }}">Upload Shop</a>
-            <a href="{{ url_for('upload_barber') }}">Upload Barber</a>
-            <a href="{{ url_for('logout') }}">Logout</a>
+            <a href="{{ url_for('upload_shop') }}">➕ Shop</a>
+            <a href="{{ url_for('upload_barber') }}">➕ Barber</a>
+            <a href="{{ url_for('logout') }}" style="color: #ffff00;">🚪 Logout</a>
         {% else %}
-            <a href="{{ url_for('login') }}">Login</a>
-            <a href="{{ url_for('register') }}">Register</a>
+            <a href="{{ url_for('login') }}">🔐 Login</a>
+            <a href="{{ url_for('register') }}">✍️ Register</a>
         {% endif %}
     </nav>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages" style="max-width: 900px; margin: 0 auto;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
 
     <!-- Page content here -->
     <main>
@@ -63,7 +76,7 @@
     </main>
 
     <footer>
-        © CrimCutz — Read and leave reviews for barbers in the Cambridge/Boston area
+        © CrimCutz — Find and rate the best barbers near you
     </footer>
 
 </body>

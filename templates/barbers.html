@@ -1,44 +1,135 @@
 {% extends "layout.html" %}
 {% block main %}
 
-{% if user %}
-    <p>Welcome, {{ user }}! Browse the barber shops and their barbers below.</p>
-{% else %}
-    <p>
-        <a href="{{ url_for('login') }}">Login</a> or
-        <a href="{{ url_for('register') }}">Register</a>
-    </p>
-{% endif %}
+<div class="barbers-header">
+    {% if user %}
+        <h1>Welcome back, <span style="color: #ffff00;">{{ user }}</span>! 💈</h1>
+        <p>Browse and rate amazing barbers in your area.</p>
+    {% else %}
+        <h1>Discover Top Barbers</h1>
+        <p><a href="{{ url_for('login') }}">Login</a> or <a href="{{ url_for('register') }}">Register</a> to rate barbers</p>
+    {% endif %}
+</div>
 
-<p><a href="{{ url_for('index') }}">Back to Home</a></p>
-
-<h1>Barber Shops</h1>
-
-{% for entry in shops %}
-    <div class ="shop_section">
-        <button type="shop-toggle" onclick="toggleShop('{{ entry.shop.id }}')">
-            {{ entry.shop.name }}
-        </button>
-
-        <div id="shop-{{ entry.shop.id }}" class="shop-details" style="display: none; margin-top: 8px;">
-            {% for barber in entry.barbers %}
-                <p>
-                    <a href="{{ url_for('barber_detail', barber_id=barber['id']) }}">
-                        <strong>{{ barber["name"] }}</strong>
-                    </a>
-                </p>
-            {% endfor %}
-        </div>
+<div class="search-filter-container">
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="🔍 Search barber or shop..." onkeyup="filterShops()">
     </div>
-{% endfor %}
+    <select id="sortSelect" class="sort-dropdown" onchange="sortShops()">
+        <option value="name-asc">Sort by Name (A-Z)</option>
+        <option value="name-desc">Sort by Name (Z-A)</option>
+    </select>
+</div>
+
+<h2 style="margin-bottom: 20px; color: #ffff00;">Barber Shops</h2>
+
+<div id="shopsContainer">
+    {% if shops %}
+        {% for entry in shops %}
+            <div class="shop_section" data-shop-name="{{ entry.shop.name.lower() }}">
+                <button class="shop-toggle-btn" onclick="toggleShop('{{ entry.shop.id }}')">
+                    📍 {{ entry.shop.name }}
+                    <span style="float: right; color: #ff1a1a;">{{ entry.barbers|length }} barber{{ entry.barbers|length != 1 and 's' or '' }}</span>
+                </button>
+
+                <div id="shop-{{ entry.shop.id }}" class="shop-details" style="display: none;">
+                    {% if entry.shop.location %}
+                        <p style="color: #999; font-size: 14px; margin: 8px 0;">📌 {{ entry.shop.location }}</p>
+                    {% endif %}
+                    
+                    {% if entry.barbers %}
+                        {% for barber in entry.barbers %}
+                            <a href="{{ url_for('barber_detail', barber_id=barber['id']) }}" style="text-decoration: none;">
+                                <div class="barber-list-item">
+                                    ✂️ <strong>{{ barber["name"] }}</strong>
+                                    <span style="float: right; color: #ff1a1a;">View →</span>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: #999; padding: 12px;">No barbers added yet for this shop.</p>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="no-results">
+            <p>No barber shops found. 😢</p>
+            <p>Be the first to <a href="{{ url_for('upload_shop') }}">add a shop</a>!</p>
+        </div>
+    {% endif %}
+</div>
+
+<div id="noResults" class="no-results" style="display: none;">
+    <p>No shops match your search. 🔍</p>
+    <p>Try a different search term!</p>
+</div>
+
+<style>
+    .barbers-header {
+        text-align: center;
+        margin-bottom: 32px;
+        padding: 24px;
+        background: linear-gradient(135deg, rgba(139, 0, 0, 0.1) 0%, rgba(255, 26, 26, 0.05) 100%);
+        border-radius: 12px;
+        border: 1px solid #8b0000;
+    }
+
+    .barbers-header h1 {
+        margin: 0 0 8px;
+        color: #ff4c4c;
+        font-size: 32px;
+    }
+
+    .barbers-header p {
+        margin: 8px 0;
+        color: #ccc;
+    }
+</style>
 
 <script>
-    // Open or close the box with the barbers of a shop
     function toggleShop(id) {
-        // find html element with id shop-id
         let box = document.getElementById('shop-' + id);
-        // check if list is visible, if so hide it, else show it
-        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+        let isVisible = box.style.display !== 'none';
+        box.style.display = isVisible ? 'none' : 'block';
+    }
+
+    function filterShops() {
+        let searchInput = document.getElementById('searchInput').value.toLowerCase();
+        let shops = document.querySelectorAll('.shop_section');
+        let visibleCount = 0;
+
+        shops.forEach(shop => {
+            let shopName = shop.getAttribute('data-shop-name');
+            let barberTexts = Array.from(shop.querySelectorAll('.barber-list-item strong')).map(b => b.textContent.toLowerCase());
+            
+            let matches = shopName.includes(searchInput) || barberTexts.some(b => b.includes(searchInput));
+            
+            shop.style.display = matches ? 'block' : 'none';
+            if (matches) visibleCount++;
+        });
+
+        let noResults = document.getElementById('noResults');
+        noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    function sortShops() {
+        let sortValue = document.getElementById('sortSelect').value;
+        let container = document.getElementById('shopsContainer');
+        let shops = Array.from(container.querySelectorAll('.shop_section'));
+
+        shops.sort((a, b) => {
+            let nameA = a.getAttribute('data-shop-name');
+            let nameB = b.getAttribute('data-shop-name');
+            
+            if (sortValue === 'name-asc') {
+                return nameA.localeCompare(nameB);
+            } else if (sortValue === 'name-desc') {
+                return nameB.localeCompare(nameA);
+            }
+        });
+
+        shops.forEach(shop => container.appendChild(shop));
     }
 </script>
 

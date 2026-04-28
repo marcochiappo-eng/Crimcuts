@@ -1,16 +1,73 @@
 {% extends "layout.html" %}
 {% block main %}
 
-<h1>Crimcuts</h1>
+<div style="text-align: center; padding: 40px 20px; background: linear-gradient(135deg, rgba(139, 0, 0, 0.1) 0%, rgba(255, 26, 26, 0.05) 100%); border-radius: 12px; margin-bottom: 40px; border: 1px solid #8b0000;">
+    {% if user %}
+        <h1 style="font-size: 36px; margin: 0 0 12px; color: #ffff00;">Welcome back, {{ user }}! 💈</h1>
+        <p style="font-size: 18px; color: #ccc; margin: 0 0 24px;">Ready to discover your next favorite barber?</p>
+        <p><a href="{{ url_for('barbers') }}"><button style="padding: 14px 32px; font-size: 18px;">Browse All Barbers</button></a></p>
+    {% else %}
+        <h1 style="font-size: 36px; margin: 0 0 12px; color: #ff4c4c;">CrimCutz 💇‍♂️</h1>
+        <p style="font-size: 18px; color: #ccc; margin: 0 0 8px;">Find & Rate the Best Barbers Near You</p>
+        <p style="color: #999; margin: 0 0 32px;">Helping Harvard boys get clean trims — one review at a time.</p>
+        
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px;">
+            <a href="{{ url_for('register') }}"><button style="background: linear-gradient(135deg, #ffff00 0%, #ffcc00 100%); color: #000; font-weight: 700;">Create Account</button></a>
+            <a href="{{ url_for('login') }}"><button style="background: linear-gradient(135deg, #333333 0%, #444444 100%); border: 2px solid #ff4c4c;">Login</button></a>
+        </div>
+    {% endif %}
+</div>
 
-{% if user %}
-    <p>Welcome, {{ user }}!</p>
-    <p>Head over to the barbers page to read and leave reviews.</p>
-    <p><a href="{{ url_for('barbers') }}"><button>Browse Barbers</button></a></p>
-{% else %}
-    <p>Welcome to the barber rating app.</p>
-    <p><a href="{{ url_for('register') }}"><button>Register</button></a></p>
-    <p><a href="{{ url_for('login') }}"><button>Login</button></a></p>
-{% endif %}
+<div style="max-width: 1000px; margin: 0 auto;">
+    <h2 style="text-align: center; color: #ffff00; margin-bottom: 32px; font-size: 28px;">✨ Features</h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 40px;">
+        <div class="card">
+            <h3 style="color: #ff4c4c; font-size: 20px;">🔍 Discover Barbers</h3>
+            <p>Browse a curated list of barber shops and their talented barbers in your area.</p>
+        </div>
+        
+        <div class="card">
+            <h3 style="color: #ff4c4c; font-size: 20px;">⭐ Rate & Review</h3>
+            <p>Share your experience! Rate barbers and leave detailed reviews to help others find their perfect match.</p>
+        </div>
+        
+        <div class="card">
+            <h3 style="color: #ff4c4c; font-size: 20px;">📷 Share Photos</h3>
+            <p>Upload photos of your fresh cut with your review to show off your new style.</p>
+        </div>
+        
+        <div class="card">
+            <h3 style="color: #ff4c4c; font-size: 20px;">🗺️ Find Locations</h3>
+            <p>Use our interactive map to locate barber shops near you.</p>
+        </div>
+        
+        <div class="card">
+            <h3 style="color: #ff4c4c; font-size: 20px;">📱 Responsive Design</h3>
+            <p>Access CrimCutz on any device. Browse barbers on the go!</p>
+        </div>
+        
+        <div class="card">
+            <h3 style="color: #ff4c4c; font-size: 20px;">🔐 Secure & Private</h3>
+            <p>Your data is safe with us. Password-protected accounts keep your reviews private.</p>
+        </div>
+    </div>
+
+    <div style="text-align: center; padding: 24px; background: rgba(255, 26, 26, 0.05); border-radius: 12px; border: 2px solid #8b0000; margin-top: 40px;">
+        <h3 style="color: #ffff00; margin: 0 0 12px;">Ready to get started?</h3>
+        <p style="color: #ccc; margin: 0 0 16px;">
+            {% if not user %}
+                Join our community today and help your boys find the perfect barber.
+            {% else %}
+                Head to the barbers page to see what's available in your area.
+            {% endif %}
+        </p>
+        {% if not user %}
+            <a href="{{ url_for('register') }}"><button>Sign Up Now</button></a>
+        {% else %}
+            <a href="{{ url_for('barbers') }}"><button>Explore Barbers</button></a>
+        {% endif %}
+    </div>
+</div>
 
 {% endblock %}

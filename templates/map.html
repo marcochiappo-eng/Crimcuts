@@ -8,46 +8,84 @@
     main {
         max-width: 100%;
         width: 100%;
+        padding: 0;
     }
     #map {
-        height: 500px;
+        height: 600px;
         width: 100%;
-        margin-top: 20px;
         z-index: 1;
     }
-    #suggestions {
-        border: 1px solid #666;
-        position: absolute;
-        background: #1a1a1a;
-        z-index: 100;
+    .search-container {
+        max-width: 900px;
+        margin: 0 auto 20px;
+        padding: 0 20px;
+    }
+    #shop {
         width: 100%;
-        max-height: 200px;
+        padding: 14px 16px !important;
+        border-radius: 10px;
+        background-color: #1a1a1a !important;
+        border: 2px solid #333 !important;
+        color: white !important;
+        font-size: 16px;
+        transition: all 0.3s ease;
+    }
+    #shop:focus {
+        border-color: #ff1a1a !important;
+        box-shadow: 0 0 20px rgba(255, 26, 26, 0.2);
+    }
+    #suggestions {
+        border: 2px solid #ff1a1a;
+        border-top: none;
+        position: absolute;
+        background: linear-gradient(135deg, #1a1a1a 0%, #1f1f1f 100%);
+        z-index: 1000;
+        width: 100%;
+        max-height: 300px;
         overflow-y: auto;
         display: none;
+        border-radius: 0 0 10px 10px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
     }
     #suggestions.active {
         display: block;
     }
     .suggestion-item {
-        padding: 10px;
+        padding: 14px 16px;
         cursor: pointer;
         color: #e5e5e5;
         border-bottom: 1px solid #333;
+        transition: all 0.2s ease;
     }
     .suggestion-item:hover {
-        background: #333;
-        color: #ff1a1a;
+        background: rgba(255, 26, 26, 0.1);
+        color: #ffff00;
+        padding-left: 24px;
+    }
+    .map-header {
+        text-align: center;
+        padding: 32px 20px;
+        background: linear-gradient(135deg, rgba(139, 0, 0, 0.1) 0%, rgba(255, 26, 26, 0.05) 100%);
+        border-bottom: 2px solid #8b0000;
+    }
+    .map-header h1 {
+        margin: 0 0 8px;
+        color: #ffff00;
+        font-size: 32px;
     }
 </style>
 {% endblock %}
 
 {% block main %}
 
-<h1>Find Your Barber</h1>
+<div class="map-header">
+    <h1>🗺️ Find Your Barber</h1>
+    <p style="color: #ccc; margin: 8px 0 0;">Search for a barber shop and see it on the map</p>
+</div>
 
-<div style="position: relative;">
-    <label for="shop">Name of Barber Shop:</label><br>
-    <input type="text" id="shop" name="shop" autocomplete="off" required>
+<div class="search-container" style="position: relative; z-index: 10;">
+    <label for="shop" style="color: #ff4c4c; font-weight: 600; display: block; margin-bottom: 8px;">Search for a shop:</label>
+    <input type="text" id="shop" name="shop" autocomplete="off" required placeholder="Type a shop name...">
     <div id="suggestions"></div>
 </div>
 
@@ -75,12 +113,12 @@ shopInput.addEventListener("input", async function() {
         const shops = await response.json();
 
         if (!shops.length) {
-            suggestionsBox.innerHTML = '<div class="suggestion-item">No results found</div>';
+            suggestionsBox.innerHTML = '<div class="suggestion-item">No shops found</div>';
         } else {
             suggestionsBox.innerHTML = shops.map(shop => {
                 const encodedName = shop.name.replace(/'/g, "\\'");
                 return `<div class="suggestion-item" onclick="selectShop('${encodedName}', '${shop.location}')">
-                    ${shop.name}
+                    📍 ${shop.name}
                 </div>`;
             }).join('');
         }
@@ -114,7 +152,7 @@ function selectShop(name, location) {
     }
 
     window.currentMarker = L.marker([lat, lon]).addTo(map)
-        .bindPopup(name)
+        .bindPopup(`<div style="color: #000;"><strong>${name}</strong></div>`)
         .openPopup();
 
     map.setView([lat, lon], 15);

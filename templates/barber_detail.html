@@ -5,38 +5,49 @@
 
   <!-- Top: barber + shop info -->
   <section class="barber-header">
-    <h1 class="barber-name">{{ barber["barber_name"] }}</h1>
+    <h1 class="barber-name">✂️ {{ barber["barber_name"] }}</h1>
 
-    <p class="barber-shop">
-      <span class="label">Shop:</span>
-      <strong>{{ barber["shop_name"] }}</strong>
+    <p class="barber-shop" style="margin: 12px 0;">
+      <span class="label">🏪 Shop:</span>
+      <strong style="color: #ff4c4c;">{{ barber["shop_name"] }}</strong>
     </p>
 
+    {% if barber["shop_location"] %}
+      <p style="color: #999; margin: 8px 0;">
+        📍 {{ barber["shop_location"] }}
+      </p>
+    {% endif %}
+
     {% if barber["shop_website"] %}
-      <p class="shop-website">
-        <span class="label">Website:</span>
-        <a href="{{ barber['shop_website'] }}" target="_blank">
+      <p class="shop-website" style="margin: 12px 0;">
+        <span class="label">🌐 Website:</span>
+        <a href="{{ barber['shop_website'] }}" target="_blank" style="color: #ffff00;">
           {{ barber['shop_website'] }}
         </a>
       </p>
     {% endif %}
 
-    <p class="back-link">
-      <a href="{{ url_for('barbers') }}">← Back to all barbers</a>
+    {% if barber["shop_description"] %}
+      <p style="color: #ccc; margin-top: 12px; font-style: italic; border-left: 3px solid #ff1a1a; padding-left: 12px;">
+        "{{ barber["shop_description"] }}"
+      </p>
+    {% endif %}
+
+    <p class="back-link" style="margin-top: 16px;">
+      <a href="{{ url_for('barbers') }}" style="color: #ff4c4c;">← Back to Barbers</a>
     </p>
   </section>
 
   <!-- Middle: ratings summary + list -->
   <section class="ratings-section">
     <div class="ratings-header">
-      <h2>Ratings</h2>
+      <h2>⭐ Reviews & Ratings</h2>
       {% if count_ratings == 0 %}
-        <p class="ratings-summary">No ratings yet. Be the first one to rate!</p>
+        <p class="ratings-summary">No ratings yet. Be the first to rate this barber!</p>
       {% else %}
         <p class="ratings-summary">
-          Average rating:
-          <span class="avg-rating">{{ "%.1f" | format(avg_rating) }}</span> / 5
-          <span class="ratings-count">({{ count_ratings }} review{% if count_ratings != 1 %}s{% endif %})</span>
+          <span class="avg-rating">{{ "%.1f"|format(avg_rating) }}</span><span class="avg-rating">/5</span>
+          <span style="color: #999; margin-left: 12px;">{{ count_ratings }} review{% if count_ratings != 1 %}s{% endif %}</span>
         </p>
       {% endif %}
     </div>
@@ -46,15 +57,15 @@
         {% for rating in ratings %}
           <li class="rating-item">
             <div class="rating-top-row">
-              <span class="rating-user">{{ rating["username"] }}</span>
-              <span class="rating-score">{{ rating["rating_value"] }} / 5</span>
+              <span class="rating-user">👤 {{ rating["username"] }}</span>
+              <span class="rating-score">⭐ {{ rating["rating_value"] }}/5</span>
             </div>
             {% if rating["rating_comment"] %}
               <p class="rating-comment">{{ rating["rating_comment"] }}</p>
             {% endif %}
             {% if rating["photo"] %}
-              <div class="rating-photo">
-                <img src="{{ url_for('static', filename=rating['photo'].replace('static/', '')) }}" alt="Haircut photo from {{ rating['username'] }}" style="max-width: 300px; height: auto; margin-top: 10px; border-radius: 8px;">
+              <div class="rating-photo" style="margin-top: 12px;">
+                <img src="{{ url_for('static', filename=rating['photo'].replace('static/', '')) }}" alt="Haircut photo" style="max-width: 100%; max-height: 300px; border-radius: 8px; border: 2px solid #ff1a1a;">
               </div>
             {% endif %}
           </li>
@@ -66,58 +77,63 @@
   <!-- Bottom: leave / remove rating -->
   <section class="rating-form-section">
     {% if user %}
-    <hr>
-      <h2>Leave a rating</h2>
+      <hr style="border: none; border-top: 2px solid #333; margin: 24px 0;">
+      <h2>💬 Leave Your Rating</h2>
       <form class="rating-form" method="post" enctype="multipart/form-data"
             action="{{ url_for('rate_barber', barber_id=barber['barber_id']) }}">
+        
         <div class="form-row">
-          <label for="rating">Rating (1–5)</label>
+          <label for="rating">⭐ Rating (1–5)</label>
           <select id="rating" name="rating" required>
-            <option value="" disabled selected>Select a rating</option>
-            <option value="1">1 — Poor</option>
-            <option value="2">2 — Fair</option>
-            <option value="3">3 — Good</option>
-            <option value="4">4 — Very good</option>
-            <option value="5">5 — Excellent</option>
+            <option value="" disabled selected>Select a rating...</option>
+            <option value="1">⭐ 1 — Poor</option>
+            <option value="2">⭐⭐ 2 — Fair</option>
+            <option value="3">⭐⭐⭐ 3 — Good</option>
+            <option value="4">⭐⭐⭐⭐ 4 — Very Good</option>
+            <option value="5">⭐⭐⭐⭐⭐ 5 — Excellent</option>
           </select>
         </div>
 
         <div class="form-row">
-          <label for="comment">Comment (optional)</label>
+          <label for="comment">💭 Comment (optional)</label>
           <textarea id="comment"
                     name="comment"
-                    rows="3"
+                    rows="4"
                     maxlength="1000"
-                    placeholder="Share your experience..."></textarea>
+                    placeholder="Share your experience with this barber..."></textarea>
         </div>
-        <div>
-        <label for="photo">Upload your haircut photo: </label>
-        <input type="file" id="photo" name="photo" accept="image/*">
-        </div>
-        <div class="form-actions">
-          <button type="submit">Submit rating</button>
-        </div>
-    </form>
 
-    <form method="post"
-        action="{{ url_for('delete_rating', barber_id=barber['barber_id']) }}" style="margin-top: 10px;">
-        <button type="submit" class="secondary-button">Remove my rating</button>
-    </form>
+        <div class="form-row">
+          <label for="photo">📷 Upload Your Haircut Photo (optional)</label>
+          <input type="file" id="photo" name="photo" accept="image/*" style="padding: 8px;">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">✓ Submit Rating</button>
+        </div>
+      </form>
+
+      <form method="post"
+            action="{{ url_for('delete_rating', barber_id=barber['barber_id']) }}" style="margin-top: 16px;">
+        <button type="submit" class="secondary-button">🗑️ Remove My Rating</button>
+      </form>
+
     {% else %}
-      <p>
-        <a href="{{ url_for('login') }}">Log in</a>
-        or
-        <a href="{{ url_for('register') }}">register</a>
-        to leave a rating.
-      </p>
+      <div style="background: rgba(255, 26, 26, 0.1); padding: 16px; border-radius: 10px; border-left: 4px solid #ff1a1a;">
+        <p style="margin: 0; color: #ccc;">
+          🔐 <a href="{{ url_for('login') }}" style="color: #ffff00;">Log in</a>
+          or
+          <a href="{{ url_for('register') }}" style="color: #ffff00;">register</a>
+          to leave a rating and share your experience!
+        </p>
+      </div>
     {% endif %}
   </section>
 
-  <p class="back-home-link">
-    <a href="{{ url_for('index') }}">← Back to home</a>
+  <p class="back-home-link" style="text-align: center; margin-top: 24px;">
+    <a href="{{ url_for('index') }}" style="color: #ff4c4c;">← Back to Home</a>
   </p>
 
 </div>
 
 {% endblock %}
-

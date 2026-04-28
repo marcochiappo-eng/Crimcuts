@@ -1,30 +1,41 @@
 {% extends "layout.html" %}
 {% block main %}
 
-<h1>Upload Your Shop</h1>
-
-{% if error %}
-    <p style="color: red;">{{ error }}</p>
-{% endif %}
-
-<form action="{{ url_for('upload_barber') }}" method="post">
-    <div>
-        <label for="barber">Barber Name:</label><br>
-        <input type="text" id="barber" name="barber" autocomplete="off" required>
+<div style="max-width: 600px; margin: 40px auto;">
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 style="font-size: 32px; color: #ffff00; margin: 0 0 8px;">➕ Add a Barber</h1>
+        <p style="color: #999;">Help us grow! Register a talented barber in your shop</p>
     </div>
 
-    <div>
-        <label for="shop_id">Shop:</label><br>
-        <select id="shop_id" name="shop_id" required>
-            <option value="" disabled selected>Select a shop</option>
-            {% for shop in shops %}
-                <option value="{{ shop['id'] }}">{{ shop['name'] }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    <button type="submit">Confirm</button>
-</form>
+    {% if error %}
+        <div class="alert alert-error">
+            ⚠️ {{ error }}
+        </div>
+    {% endif %}
 
-<p><a href="{{ url_for('index') }}">Back to Home</a></p>
+    <form action="{{ url_for('upload_barber') }}" method="post" style="background: linear-gradient(135deg, #1a1a1a 0%, #1f1f1f 100%); padding: 32px; border-radius: 12px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); border: 1px solid #2a2a2a;">
+        
+        <div style="margin-bottom: 24px;">
+            <label for="barber" style="color: #ff4c4c; font-weight: 600; display: block; margin-bottom: 8px;">✂️ Barber Name</label>
+            <input type="text" id="barber" name="barber" autocomplete="off" required placeholder="E.g., John Smith" style="width: 100%; padding: 12px 14px; border: 2px solid #333; border-radius: 8px; background-color: #0d0d0d; color: white; font-size: 15px;" onfocus="this.style.borderColor='#ff1a1a'" onblur="this.style.borderColor='#333'">
+        </div>
+
+        <div style="margin-bottom: 24px;">
+            <label for="shop_id" style="color: #ff4c4c; font-weight: 600; display: block; margin-bottom: 8px;">🏪 Select Shop</label>
+            <select id="shop_id" name="shop_id" required style="width: 100%; padding: 12px 14px; border: 2px solid #333; border-radius: 8px; background-color: #0d0d0d; color: white; font-size: 15px;" onfocus="this.style.borderColor='#ff1a1a'" onblur="this.style.borderColor='#333'">
+                <option value="" disabled selected>Select a shop...</option>
+                {% for shop in shops %}
+                    <option value="{{ shop['id'] }}" style="background-color: #1a1a1a; color: white;">{{ shop['name'] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" style="width: 100%; padding: 14px; font-size: 16px; font-weight: 600;">Add Barber</button>
+    </form>
+
+    <div style="text-align: center; margin-top: 24px;">
+        <p style="color: #999;"><a href="{{ url_for('index') }}" style="color: #ff4c4c;">← Back to Home</a></p>
+    </div>
+</div>
 
 {% endblock %}

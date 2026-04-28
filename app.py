@@ -366,10 +366,18 @@ def search_shops():
     conn.close()
 
     # Convert to {"name": ..., "location": "lat,lon"} format
-    all_shops = [
-        {"name": row["name"], "location": f"{row['latitude']},{row['longitude']}"}
-        for row in shops_data
-    ]
+    all_shops = []
+    for row in shops_data:
+        try:
+            latitude = float(str(row["latitude"]).replace(",", "").strip())
+            longitude = float(str(row["longitude"]).replace(",", "").strip())
+        except ValueError:
+            continue
+
+        all_shops.append({
+            "name": row["name"],
+            "location": f"{latitude},{longitude}"
+        })
 
     query_lower = query.lower()
     result = [shop for shop in all_shops if query_lower in shop["name"].lower()]
@@ -385,6 +393,14 @@ def upload_shop():
         longitude = request.form["longitude"]
         website = request.form["website"]
         description = request.form["description"]
+
+        try:
+            latitude = float(latitude)
+            longitude = float(longitude)
+        except ValueError:
+            error = "Latitude and longitude must be valid numbers."
+            return render_template("Upload_shop.html", error=error)
+
         db = get_db_connection()
         db.execute(
             "INSERT INTO shops (name, location, latitude, longitude, website, description) VALUES (?, ?, ?, ?, ?, ?)",
@@ -435,4 +451,3 @@ def upload_barber():
 
 if __name__== "__main__":
     app.run(debug=True)
-
